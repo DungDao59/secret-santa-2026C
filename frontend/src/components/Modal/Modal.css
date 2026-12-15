@@ -1,0 +1,23 @@
+.modal {
+  border: none;
+  border-radius: 18px;
+  padding: 1.5rem;
+  width: min(92vw, 440px);
+  max-height: 90vh;
+  background: #fffaf0;
+  color: #3b2f2f;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.modal::backdrop {
+  background: rgba(8, 20, 30, 0.6);
+}
+.modal-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  border: none;
+  background: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: inherit;
+}
