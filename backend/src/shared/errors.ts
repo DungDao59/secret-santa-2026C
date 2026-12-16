@@ -21,6 +21,12 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(code: string, message: string) {
+    super(409, code, message);
+  }
+}
+
 export class UnauthorizedError extends AppError {
   constructor() {
     super(401, "unauthorized", "Missing or invalid admin token.");

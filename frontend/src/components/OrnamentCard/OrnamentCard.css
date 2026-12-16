@@ -1,17 +1,26 @@
 .card {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  gap: 0.5rem;
+  gap: 14px;
 }
-.card blockquote {
-  margin: 0.5rem 0 0;
-  font-size: 1.2rem;
-  line-height: 1.5;
+.card-message {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .card-from {
   margin: 0;
-  font-weight: 600;
+  color: var(--muted);
+}
+.card-from strong {
+  color: var(--text);
+}
+.card-back {
+  width: 100%;
+  margin-top: 4px;
 }

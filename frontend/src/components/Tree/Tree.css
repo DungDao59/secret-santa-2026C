@@ -1,70 +1,115 @@
 .tree {
   position: relative;
-  height: min(78vh, 125vw);
-  aspect-ratio: 4 / 5;
-  margin: 0 auto;
+  width: 100%;
+  aspect-ratio: 620 / 720;
+  container-type: inline-size;
+}
+.tree-glow {
+  position: absolute;
+  left: 37%;
+  top: -6%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--star-glow) 0%, transparent 70%);
 }
 .tree-art {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
+  background: var(--tree) center / 100% 100% no-repeat;
+}
+.tree-light {
+  position: absolute;
+  width: 1.45cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 2cqi 0.5cqi currentColor;
+  opacity: var(--light-opacity);
+  animation: tree-twinkle 1.8s ease-in-out infinite;
+}
+@keyframes tree-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
 }
 .tree-star {
   position: absolute;
   left: 50%;
-  top: 0;
-  transform: translate(-50%, -45%);
-  font-size: calc(min(78vh, 125vw) * 0.13);
-  line-height: 1;
-  color: #f7dc6f;
-  text-shadow: 0 0 18px rgba(247, 220, 111, 0.8);
+  top: 0.5%;
+  width: 14.5%;
+  aspect-ratio: 88 / 78;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 1.5cqi var(--star-glow));
 }
-.tree-star span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding-top: 12%;
-  font: 800 0.2em/1 system-ui, sans-serif;
-  color: #7a1f1f;
-  letter-spacing: 0.05em;
+.tree-ornaments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .tree-ornament {
   position: absolute;
-  width: 9%;
-  aspect-ratio: 1;
+  width: 7.4%;
+  aspect-ratio: 100 / 112;
+  translate: -50% -50%;
+  transform-origin: 50% 0;
+  animation: tree-sway 4s ease-in-out infinite;
+}
+.tree-ornament button {
+  display: block;
+  width: 100%;
+  height: 100%;
   padding: 0;
-  border: none;
+  border: 0;
+  border-radius: 50%;
   background: none;
   cursor: pointer;
-  transform: translate(-50%, -50%);
-  transition: transform 0.15s;
+  /* A bigger invisible tap target than the drawn ornament. */
+  position: relative;
 }
-.tree-ornament:hover,
-.tree-ornament:focus-visible {
-  transform: translate(-50%, -50%) scale(1.25);
-  z-index: 2;
+.tree-ornament button::after {
+  content: "";
+  position: absolute;
+  inset: -25%;
 }
-.tree-ornament:focus-visible {
-  outline: 3px solid #f7dc6f;
-  border-radius: 50%;
+.tree-ornament button:disabled {
+  cursor: default;
+}
+.tree-ornament button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  scale: 1.15;
+}
+.tree-ornament.is-highlight button {
+  box-shadow:
+    0 0 0 0.6cqi var(--accent-strong),
+    0 0 4cqi 1cqi var(--accent-strong);
+  scale: 1.2;
+  transition: scale 0.3s;
 }
 .tree-ornament.is-new {
-  animation: drop 0.6s ease-out;
+  animation:
+    tree-fly-in 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    tree-sway 4s ease-in-out 1.4s infinite;
 }
-@keyframes drop {
-  from { transform: translate(-50%, -160%); opacity: 0; }
+@keyframes tree-sway {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tree-ornament.is-new { animation: none; }
-}
-.tree-status {
-  position: absolute;
-  bottom: -2.2rem;
-  width: 100%;
-  text-align: center;
-  opacity: 0.8;
-  font-size: 0.9rem;
+@keyframes tree-fly-in {
+  0% {
+    transform: translateY(-120cqi) scale(2.2);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
 }

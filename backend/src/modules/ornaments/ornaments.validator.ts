@@ -1,42 +1,68 @@
 import { PAGINATION } from "../../shared/constants";
 import { ValidationError } from "../../shared/errors";
-import { COLORS, ICONS, LIMITS, SHAPES, type Shape } from "./ornaments.model";
+import { COLORS, DEPARTMENTS, ICONS, KINDS, LIMITS, SHAPES, type Kind, type Shape } from "./ornaments.model";
 
 export interface CreateOrnamentInput {
   name: string;
   department: string | null;
   message: string;
+  kind: Kind;
   shape: Shape;
   color: string;
   icon: string;
+  drawing: Uint8Array | null;
 }
 
-const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const text = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => list.includes(v as T);
+
+const PNG_PREFIX = "data:image/png;base64,";
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+function decodePng(v: unknown): Uint8Array | null {
+  if (typeof v !== "string" || !v.startsWith(PNG_PREFIX)) return null;
+  const b64 = v.slice(PNG_PREFIX.length);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+  const bytes = Buffer.from(b64, "base64");
+  if (bytes.length > LIMITS.DRAWING_BYTES || !PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return null;
+  return new Uint8Array(bytes);
+}
 
 export function validateCreateOrnament(raw: unknown): CreateOrnamentInput {
   const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const errors: Record<string, string> = {};
 
   const name = text(b.name);
-  const department = text(b.department);
-  const message = text(b.message);
+  const message = typeof b.message === "string" ? b.message.trim() : "";
+  const department = b.department === undefined || b.department === null || b.department === "" ? null : b.department;
+  const kind = b.kind ?? "template";
 
   if (!name || name.length > LIMITS.NAME) errors.name = `Name is required (max ${LIMITS.NAME} characters).`;
-  if (department.length > LIMITS.DEPARTMENT) errors.department = `Department is max ${LIMITS.DEPARTMENT} characters.`;
+  if (department !== null && !oneOf(DEPARTMENTS, department)) errors.department = "Pick Technology, HR or Marcom.";
   if (!message || message.length > LIMITS.MESSAGE) errors.message = `Message is required (max ${LIMITS.MESSAGE} characters).`;
-  if (!oneOf(SHAPES, b.shape)) errors.shape = "Pick an ornament shape.";
+  if (!oneOf(KINDS, kind)) errors.kind = "Pick decorate or draw.";
   if (!oneOf(COLORS, b.color)) errors.color = "Pick an ornament colour.";
-  if (b.icon !== undefined && !oneOf(ICONS, b.icon)) errors.icon = "Pick a sticker.";
+
+  let drawing: Uint8Array | null = null;
+  if (kind === "drawing") {
+    drawing = decodePng(b.drawing);
+    if (!drawing) errors.drawing = "The drawing couldn't be read. Try drawing it again.";
+  } else {
+    if (!oneOf(SHAPES, b.shape)) errors.shape = "Pick an ornament shape.";
+    if (b.icon !== undefined && !oneOf(ICONS, b.icon)) errors.icon = "Pick a sticker.";
+  }
 
   if (Object.keys(errors).length) throw new ValidationError(errors);
   return {
     name,
-    department: department || null,
+    department: department as string | null,
     message,
-    shape: b.shape as Shape,
+    kind: kind as Kind,
+    // A drawing is always hung as a ball; the chosen colour is its background.
+    shape: kind === "drawing" ? "ball" : (b.shape as Shape),
     color: b.color as string,
-    icon: (b.icon as string | undefined) ?? "none",
+    icon: kind === "drawing" ? "none" : ((b.icon as string | undefined) ?? "none"),
+    drawing,
   };
 }
 

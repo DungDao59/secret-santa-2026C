@@ -1,16 +1,22 @@
 import type { Ornament as OrnamentData } from "../../config/ornament";
-import Ornament from "../Ornament";
+import Ornament, { drawingSrcOf } from "../Ornament";
 import "./OrnamentCard.css";
 
-export default function OrnamentCard({ ornament }: { ornament: OrnamentData }) {
+// The "inside" of an ornament: what someone sees after tapping it.
+export default function OrnamentCard({ ornament, onClose }: { ornament: OrnamentData; onClose?: () => void }) {
   return (
     <article className="card">
-      <Ornament shape={ornament.shape} color={ornament.color} icon={ornament.icon} size={120} />
-      <blockquote>{ornament.message}</blockquote>
+      <Ornament shape={ornament.shape} color={ornament.color} icon={ornament.icon} drawingSrc={drawingSrcOf(ornament)} size={104} />
+      <blockquote className="card-message">“{ornament.message}”</blockquote>
       <p className="card-from">
-        — {ornament.name}
-        {ornament.department && <span>, {ornament.department}</span>}
+        <strong>{ornament.name}</strong>
+        {ornament.department && <span> · {ornament.department}</span>}
       </p>
+      {onClose && (
+        <button type="button" className="btn-secondary card-back" onClick={onClose}>
+          Back to the tree
+        </button>
+      )}
     </article>
   );
 }
