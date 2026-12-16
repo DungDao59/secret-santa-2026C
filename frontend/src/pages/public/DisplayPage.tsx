@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Countdown from "../../components/Countdown";
+import Modal from "../../components/Modal";
 import Ornament, { drawingSrcOf } from "../../components/Ornament";
+import OrnamentCard from "../../components/OrnamentCard";
 import QrCode from "../../components/QrCode";
 import Snow from "../../components/Snow";
 import ThemeToggle from "../../components/ThemeToggle";
@@ -14,12 +16,15 @@ import { useToast } from "../../hooks/useToast";
 import "./DisplayPage.css";
 
 const SPOTLIGHT_MS = 8000;
+// A wish opened by click closes itself, so the projector never gets stuck on one card.
+const DETAIL_MS = 20000;
 
 // The projector in Audi 2.1.4: nobody touches it, so it reads one wish at a time and celebrates new arrivals.
 export default function DisplayPage() {
   const newIds = useNewIds();
   const toast = useToast(6000);
   const [spot, setSpot] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   const onArrive = useCallback(
     (o: OrnamentData) => {
@@ -31,15 +36,29 @@ export default function DisplayPage() {
   );
   const { ornaments } = useOrnaments(onArrive);
 
-  // Step to the next ornament every few seconds (restarting the timer whenever the spotlight jumps).
+  const detail = ornaments.find((o) => o.id === detailId) ?? null;
+  const openDetail = (o: OrnamentData) => {
+    setSpot(o.id);
+    setDetailId(o.id);
+  };
+  const closeDetail = () => setDetailId(null);
+
   useEffect(() => {
-    if (!ornaments.length) return;
+    if (!detail) return;
+    const t = setTimeout(() => setDetailId(null), DETAIL_MS);
+    return () => clearTimeout(t);
+  }, [detail]);
+
+  // Step to the next ornament every few seconds (restarting the timer whenever the spotlight jumps).
+  // Paused while a clicked wish is open.
+  useEffect(() => {
+    if (!ornaments.length || detail) return;
     const t = setTimeout(() => {
       const i = ornaments.findIndex((o) => o.id === spot);
       setSpot(ornaments[(i + 1) % ornaments.length].id);
     }, SPOTLIGHT_MS);
     return () => clearTimeout(t);
-  }, [spot, ornaments]);
+  }, [spot, ornaments, detail]);
 
   const current = ornaments.find((o) => o.id === spot) ?? ornaments[0] ?? null;
   const recent = ornaments.slice(-4).reverse();
@@ -72,7 +91,7 @@ export default function DisplayPage() {
         <ul>
           {recent.map((o) => (
             <li key={o.id}>
-              <button type="button" className="display-feed-item" onClick={() => setSpot(o.id)} aria-label={`Read ${o.name}'s ornament`}>
+              <button type="button" className="display-feed-item" onClick={() => openDetail(o)} aria-label={`Read ${o.name}'s ornament`}>
                 <Ornament shape={o.shape} color={o.color} icon={o.icon} drawingSrc={drawingSrcOf(o)} size={36} />
                 <span className="display-feed-text">
                   <span className="display-feed-name">
@@ -85,14 +104,15 @@ export default function DisplayPage() {
             </li>
           ))}
         </ul>
+        {recent.length > 0 && <p className="display-hint">Click any ornament to read it up close.</p>}
       </aside>
 
       <main className="display-stage">
         <div className="display-tree">
-          {/* Someone at the laptop can click an ornament to put it in "Now reading" (the 8 s timer restarts). */}
+          {/* Someone at the laptop can click an ornament to read it up close. */}
           <Tree
             ornaments={ornaments}
-            onSelect={(o) => setSpot(o.id)}
+            onSelect={openDetail}
             highlightId={current?.id}
             newIds={newIds.ids}
           />
@@ -132,6 +152,14 @@ export default function DisplayPage() {
           </div>
         </div>
       </div>
+
+      <Modal open={!!detail} onClose={closeDetail} label="Ornament message">
+        {detail && (
+          <div className="display-detail">
+            <OrnamentCard ornament={detail} onClose={closeDetail} size={180} />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
