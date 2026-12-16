@@ -1,72 +1,139 @@
-import { COLORS, ICONS, LIMITS, SHAPES, type Ornament as OrnamentData } from "../../config/ornament";
+import { COLORS, DEPARTMENTS, ICONS, LIMITS, SHAPES, type Ornament as OrnamentData } from "../../config/ornament";
 import Ornament from "../Ornament";
+import { DrawingSurface, DrawingTools } from "./DrawingPad";
 import { useOrnamentCreator } from "./useOrnamentCreator.hook";
 import "./OrnamentCreator.css";
 
+const LABEL: Record<string, string> = { ball: "Ball", drop: "Drop", gift: "Gift", star: "Star", none: "None", heart: "Heart", snow: "Snow", bell: "Bell" };
+
 export default function OrnamentCreator({ onCreated }: { onCreated: (o: OrnamentData) => void }) {
-  const { draft, set, errors, submitting, submit } = useOrnamentCreator(onCreated);
+  const { mode, setMode, draft, set, errors, submitting, submit, drawing } = useOrnamentCreator(onCreated);
+  const isDraw = mode === "drawing";
 
   return (
     <form className="creator" onSubmit={submit} noValidate>
-      <h2>Make your ornament</h2>
+      <h2 className="creator-title">Make your ornament</h2>
+
       <div className="creator-preview">
-        <Ornament shape={draft.shape} color={draft.color} icon={draft.icon} size={110} />
+        <span className="creator-hanger" aria-hidden="true" />
+        {isDraw ? (
+          <DrawingSurface drawing={drawing} background={draft.color} />
+        ) : (
+          <Ornament shape={draft.shape} color={draft.color} icon={draft.icon} size={150} title="Your ornament" />
+        )}
+      </div>
+      {errors.drawing && <p className="error">{errors.drawing}</p>}
+
+      <div className="creator-tabs" role="radiogroup" aria-label="How to make it">
+        <button type="button" role="radio" aria-checked={!isDraw} onClick={() => setMode("template")}>
+          Decorate
+        </button>
+        <button type="button" role="radio" aria-checked={isDraw} onClick={() => setMode("drawing")}>
+          Draw it
+        </button>
       </div>
 
-      <fieldset>
-        <legend>Shape</legend>
-        {SHAPES.map((s) => (
-          <button type="button" key={s} className="chip" aria-pressed={draft.shape === s} onClick={() => set("shape", s)} aria-label={s}>
-            <Ornament shape={s} color={draft.color} icon="none" size={32} />
-          </button>
-        ))}
+      {isDraw ? (
+        <DrawingTools drawing={drawing} />
+      ) : (
+        <>
+          <fieldset className="creator-field">
+            <legend>Shape</legend>
+            <div className="creator-grid creator-grid-4">
+              {SHAPES.map((s) => (
+                <button type="button" key={s} className="chip-tile" aria-pressed={draft.shape === s} onClick={() => set("shape", s)}>
+                  <Ornament shape={s} color={draft.color} icon="none" size={34} />
+                  {LABEL[s]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="creator-field">
+            <legend>Sticker</legend>
+            <div className="creator-grid creator-grid-5">
+              {ICONS.map((i) => (
+                <button type="button" key={i} className="chip-pill" aria-pressed={draft.icon === i} onClick={() => set("icon", i)}>
+                  {LABEL[i]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+
+      <fieldset className="creator-field">
+        <legend>{isDraw ? "Ornament colour" : "Colour"}</legend>
+        <div className="creator-swatches">
+          {COLORS.map((c) => (
+            <button
+              type="button"
+              key={c.hex}
+              className="swatch"
+              style={{ background: c.hex }}
+              aria-pressed={draft.color === c.hex}
+              aria-label={c.label}
+              onClick={() => set("color", c.hex)}
+            />
+          ))}
+        </div>
       </fieldset>
 
-      <fieldset>
-        <legend>Colour</legend>
-        {COLORS.map((c) => (
-          <button type="button" key={c} className="chip swatch" style={{ background: c }} aria-pressed={draft.color === c} onClick={() => set("color", c)} aria-label={`Colour ${c}`} />
-        ))}
-      </fieldset>
+      <hr className="creator-rule" />
 
-      <fieldset>
-        <legend>Sticker</legend>
-        {Object.entries(ICONS).map(([key, emoji]) => (
-          <button type="button" key={key} className="chip" aria-pressed={draft.icon === key} onClick={() => set("icon", key)} aria-label={key}>
-            {emoji || "—"}
-          </button>
-        ))}
-      </fieldset>
-
-      <label>
-        Name
-        <input value={draft.name} maxLength={LIMITS.NAME} onChange={(e) => set("name", e.target.value)} required autoComplete="name" />
+      <label className="creator-field">
+        <span>Your name</span>
+        <input
+          value={draft.name}
+          maxLength={LIMITS.NAME}
+          onChange={(e) => set("name", e.target.value)}
+          placeholder="e.g. Minh Anh"
+          autoComplete="name"
+          aria-invalid={!!errors.name}
+          required
+        />
         {errors.name && <small className="error">{errors.name}</small>}
       </label>
 
-      <label>
-        Department <span className="muted">(optional)</span>
-        <input value={draft.department} maxLength={LIMITS.DEPARTMENT} onChange={(e) => set("department", e.target.value)} />
+      <label className="creator-field">
+        <span>
+          Department <span className="muted">(optional)</span>
+        </span>
+        <select value={draft.department} onChange={(e) => set("department", e.target.value)}>
+          <option value="">Choose your department</option>
+          {DEPARTMENTS.map((d) => (
+            <option key={d}>{d}</option>
+          ))}
+        </select>
         {errors.department && <small className="error">{errors.department}</small>}
       </label>
 
-      <label>
-        Your 2026 memory or 2027 wish
-        <textarea value={draft.message} maxLength={LIMITS.MESSAGE} rows={3} onChange={(e) => set("message", e.target.value)} required />
-        <small className="muted">
+      <label className="creator-field">
+        <span>A 2026 memory or a 2027 wish</span>
+        <textarea
+          value={draft.message}
+          maxLength={LIMITS.MESSAGE}
+          rows={4}
+          onChange={(e) => set("message", e.target.value)}
+          placeholder="Write something short and kind…"
+          aria-invalid={!!errors.message}
+          required
+        />
+        <small className="creator-count">
           {draft.message.length}/{LIMITS.MESSAGE}
         </small>
         {errors.message && <small className="error">{errors.message}</small>}
       </label>
 
-      {(errors.form || errors.shape || errors.color || errors.icon) && (
+      <p className="creator-note">One ornament per person. Everyone will see it, including on the big screen in Audi 2.1.4.</p>
+
+      {errors.form && (
         <p className="error" role="alert">
-          {errors.form ?? errors.shape ?? errors.color ?? errors.icon}
+          {errors.form}
         </p>
       )}
 
-      <button className="btn-primary" disabled={submitting}>
-        {submitting ? "Hanging…" : "Hang it on the tree 🎄"}
+      <button className="btn-cta creator-submit" disabled={submitting}>
+        {submitting ? "Hanging…" : "Hang it on the tree"}
       </button>
     </form>
   );

@@ -1,48 +1,156 @@
-:root {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #fdf6e3;
-  background: radial-gradient(ellipse at top, #12324a 0%, #08141e 70%) fixed;
+/* NCT palettes. "Lights on" = light, "lights off" = dark (see stores/theme.store.ts). */
+:root,
+[data-theme="light"] {
+  --bg: linear-gradient(180deg, #e3edf9 0%, #f2f7fc 100%);
+  --text: #202946;
+  --muted: #46506e;
+  --accent: #2e6e80;
+  --accent-strong: #4896ac;
+  --card: #ffffff;
+  --border: #c9d8ec;
+  --soft: #e3edf9;
+  --cta: #fbb61b;
+  --cta-text: #202946;
+  --overlay: rgba(23, 22, 36, 0.5);
+  --snow: #ffffff;
+  --flake-glow: 0 0 0 1px rgba(72, 150, 172, 0.45), 0 1px 4px rgba(32, 41, 70, 0.35);
+  --flake-boost: 0.3;
+  --drift-front: #ffffff;
+  --drift-back: #d2e1f2;
+  --star-glow: rgba(251, 182, 27, 0.32);
+  --light-opacity: 0.6;
+  --tree: url("/tree-light.svg");
+  --logo: url("/nct-logo-light.png");
+  color-scheme: light;
 }
+[data-theme="dark"] {
+  --bg: radial-gradient(ellipse at 50% 35%, #24304e 0%, #171624 62%);
+  --text: #f2f7fc;
+  --muted: #b6c0d9;
+  --accent: #8ce7ff;
+  --accent-strong: #8ce7ff;
+  --card: #211f35;
+  --border: #38365c;
+  --soft: #2a2842;
+  --cta: #ffe120;
+  --cta-text: #171624;
+  --overlay: rgba(10, 10, 20, 0.65);
+  --snow: #f2f7fc;
+  --flake-glow: 0 0 4px rgba(140, 231, 255, 0.6);
+  --flake-boost: 0;
+  --drift-front: #dce6f2;
+  --drift-back: #9fb2cc;
+  --star-glow: rgba(255, 225, 32, 0.5);
+  --light-opacity: 1;
+  --tree: url("/tree-dark.svg");
+  --logo: url("/nct-logo-dark.png");
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
+html,
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100%;
 }
-.page {
-  padding: 1rem 1rem 4rem;
-  display: grid;
-  gap: 2.5rem;
+body {
+  min-height: 100dvh;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg) fixed;
+  background-color: #e3edf9;
+  -webkit-tap-highlight-color: transparent;
 }
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+[data-theme="dark"] body {
+  background-color: #171624;
+}
+h1,
+h2,
+h3,
+.display-font {
+  font-family: Fraunces, Georgia, serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: block;
+  background: var(--logo) center / contain no-repeat;
+}
+
+.btn-cta {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 1100px;
-  width: 100%;
-  margin: 0 auto;
-}
-.page-header h1 {
-  margin: 0;
-  font-size: clamp(1.3rem, 3vw, 2.4rem);
-}
-.page-header h1 span {
-  color: #f7dc6f;
-}
-.btn-primary {
-  font: 600 1rem/1 inherit;
-  padding: 0.85rem 1.3rem;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.5rem;
   border: none;
-  background: #c0392b;
-  color: #fff;
+  border-radius: 999px;
+  background: var(--cta);
+  color: var(--cta-text);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(192, 57, 43, 0.45);
+  box-shadow: 0 10px 24px rgba(32, 41, 70, 0.18);
 }
-.btn-primary:disabled {
+.btn-cta:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--text);
+  color: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.label-caps {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

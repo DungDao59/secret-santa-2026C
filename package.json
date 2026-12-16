@@ -1,0 +1,13 @@
+{
+  "name": "nct-christmas-tree-2026",
+  "private": true,
+  "description": "One-service deploy wrapper: builds the frontend, then the backend serves API + site. The apps keep their own package.json.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
+    "test": "npm test --prefix backend"
+  }
+}

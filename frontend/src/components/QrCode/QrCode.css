@@ -1,0 +1,12 @@
+.qr {
+  flex: none;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+}
+.qr-svg,
+.qr-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

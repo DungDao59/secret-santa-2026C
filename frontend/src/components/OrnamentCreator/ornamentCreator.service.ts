@@ -2,7 +2,17 @@ import { endpoints } from "../../config/endpoints";
 import type { Ornament } from "../../config/ornament";
 import { request } from "../../utils/api";
 
-export type OrnamentDraft = Pick<Ornament, "name" | "message" | "shape" | "color" | "icon"> & { department: string };
+export interface CreatePayload {
+  name: string;
+  department: string | null;
+  message: string;
+  kind: "template" | "drawing";
+  shape: Ornament["shape"];
+  color: string;
+  icon: Ornament["icon"];
+  /** PNG data URL, only for kind "drawing". */
+  drawing?: string;
+}
 
-export const createOrnament = (draft: OrnamentDraft) =>
-  request<Ornament>(endpoints.ornaments, { method: "POST", body: JSON.stringify(draft) }).then((r) => r.data);
+export const createOrnament = (payload: CreatePayload) =>
+  request<Ornament>(endpoints.ornaments, { method: "POST", body: JSON.stringify(payload) }).then((r) => r.data);

@@ -1,23 +1,50 @@
 .modal {
   border: none;
-  border-radius: 18px;
-  padding: 1.5rem;
-  width: min(92vw, 440px);
-  max-height: 90vh;
-  background: #fffaf0;
-  color: #3b2f2f;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  border-radius: 28px;
+  padding: 28px 28px 24px;
+  width: min(92vw, 460px);
+  max-height: 92dvh;
+  overflow: auto;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
 }
 .modal::backdrop {
-  background: rgba(8, 20, 30, 0.6);
+  background: var(--overlay);
 }
 .modal-close {
   position: absolute;
-  top: 0.5rem;
-  right: 0.75rem;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
   border: none;
+  border-radius: 50%;
   background: none;
   font-size: 1.8rem;
+  line-height: 1;
   cursor: pointer;
   color: inherit;
+}
+/* Phones: a bottom sheet you can reach with a thumb. */
+@media (max-width: 600px) {
+  .modal {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 28px 28px 0 0;
+    padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+    animation: modal-up 0.25s ease-out;
+  }
+  .modal.is-full {
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+@keyframes modal-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
 }
