@@ -64,18 +64,24 @@ export default function DisplayPage() {
 
       <aside className="display-feed">
         <p className="label-caps">Just hung · {ornaments.length}</p>
-        {recent.length === 0 && <p className="display-empty">Scan the code to hang the first ornament!</p>}
+        {recent.length === 0 && (
+          <p className="display-empty">
+            Scan the code to hang the first ornament!
+          </p>
+        )}
         <ul>
           {recent.map((o) => (
-            <li key={o.id} className="display-feed-item">
-              <Ornament shape={o.shape} color={o.color} icon={o.icon} drawingSrc={drawingSrcOf(o)} size={36} />
-              <div>
-                <p className="display-feed-name">
-                  {o.name}
-                  {o.department && <span> · {o.department}</span>}
-                </p>
-                <p className="display-feed-msg">{o.message}</p>
-              </div>
+            <li key={o.id}>
+              <button type="button" className="display-feed-item" onClick={() => setSpot(o.id)} aria-label={`Read ${o.name}'s ornament`}>
+                <Ornament shape={o.shape} color={o.color} icon={o.icon} drawingSrc={drawingSrcOf(o)} size={36} />
+                <span className="display-feed-text">
+                  <span className="display-feed-name">
+                    {o.name}
+                    {o.department && <span> · {o.department}</span>}
+                  </span>
+                  <span className="display-feed-msg">{o.message}</span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -83,7 +89,13 @@ export default function DisplayPage() {
 
       <main className="display-stage">
         <div className="display-tree">
-          <Tree ornaments={ornaments} highlightId={current?.id} newIds={newIds.ids} />
+          {/* Someone at the laptop can click an ornament to put it in "Now reading" (the 8 s timer restarts). */}
+          <Tree
+            ornaments={ornaments}
+            onSelect={(o) => setSpot(o.id)}
+            highlightId={current?.id}
+            newIds={newIds.ids}
+          />
         </div>
       </main>
 
@@ -93,14 +105,23 @@ export default function DisplayPage() {
           <section className="display-spot" aria-live="polite" key={current.id}>
             <p className="label-caps">Now reading</p>
             <div className="display-spot-who">
-              <Ornament shape={current.shape} color={current.color} icon={current.icon} drawingSrc={drawingSrcOf(current)} size={60} />
+              <Ornament
+                shape={current.shape}
+                color={current.color}
+                icon={current.icon}
+                drawingSrc={drawingSrcOf(current)}
+                size={60}
+              />
               <p>
                 <strong>{current.name}</strong>
                 {current.department && <span>{current.department}</span>}
               </p>
             </div>
             <blockquote>“{current.message}”</blockquote>
-            <div className="display-spot-bar" style={{ animationDuration: `${SPOTLIGHT_MS}ms` }} />
+            <div
+              className="display-spot-bar"
+              style={{ animationDuration: `${SPOTLIGHT_MS}ms` }}
+            />
           </section>
         )}
         <div className="display-qr">

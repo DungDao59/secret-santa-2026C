@@ -49,6 +49,11 @@
   gap: 0.8em;
 }
 .display-feed-item {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
   display: flex;
   gap: 0.8em;
   align-items: flex-start;
@@ -57,8 +62,16 @@
   border: 1px solid var(--border);
   background: var(--card);
 }
+.display-feed-item:hover {
+  border-color: var(--accent-strong);
+}
 .display-feed-item svg {
   flex: none;
+}
+.display-feed-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .display-feed-name {
   margin: 0;
@@ -70,6 +83,7 @@
 }
 .display-feed-msg {
   margin: 0.25em 0 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   line-height: 1.45;
   display: -webkit-box;
