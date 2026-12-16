@@ -7,7 +7,7 @@ See [the brief](docs/[NCT]-secret-santa-2026.md) and [architecture](docs/ARCHITE
 | Page | Who | What |
 | --- | --- | --- |
 | `/` | members' phones | view the tree, tap to read, hang one ornament |
-| `/display` | laptop on the projector | big tree, "now reading" every 8 s, countdown, QR, new-ornament announcements |
+| `/display` | laptop on the projector | big tree, "now reading" every 8 s, countdown, QR, new-ornament announcements, background music (starts on the first click; speaker button to mute) |
 | `/print` | organisers, before the event | A4 QR poster for the check-in desk (open it on the live site, then Print) |
 
 The lights toggle switches between the NCT light and dark palettes; each browser remembers its choice.
@@ -65,6 +65,11 @@ Phones that hung a test ornament forget it automatically, so testers can hang th
   (case and spacing ignored). There are no accounts, so this is a polite guard, not a lock; admins clean up the rest.
 - 48 fixed spots on the tree (for ~40 members); when all are taken the server answers `tree_full`.
 - Name ≤ 40 characters, message ≤ 180, department one of Technology / HR / Marcom (optional), drawings ≤ 150 KB PNG.
+
+## Music
+
+`public/snowfall-waltz.mp3` is an original piece ("Snowfall Waltz") synthesised by `frontend/scripts/compose_music.py`,
+so there are no licensing questions. It loops seamlessly via Web Audio and plays on `/display` only.
 
 ## Tree art
 

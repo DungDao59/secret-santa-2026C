@@ -1,0 +1,22 @@
+.music-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.music-toggle.is-waiting {
+  color: var(--muted);
+  animation: music-hint 2.4s ease-in-out infinite;
+}
+@keyframes music-hint {
+  50% {
+    border-color: var(--accent-strong);
+  }
+}

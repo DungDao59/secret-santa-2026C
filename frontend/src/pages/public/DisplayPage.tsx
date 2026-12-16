@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Countdown from "../../components/Countdown";
 import Modal from "../../components/Modal";
+import MusicToggle from "../../components/MusicToggle";
 import Ornament, { drawingSrcOf } from "../../components/Ornament";
 import OrnamentCard from "../../components/OrnamentCard";
 import QrCode from "../../components/QrCode";
@@ -78,7 +79,10 @@ export default function DisplayPage() {
             </p>
           </div>
         </div>
-        <ThemeToggle />
+        <div className="display-controls">
+          <MusicToggle />
+          <ThemeToggle />
+        </div>
       </header>
 
       <aside className="display-feed">

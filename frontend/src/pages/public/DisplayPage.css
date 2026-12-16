@@ -20,6 +20,10 @@
   align-items: center;
   justify-content: space-between;
 }
+.display-controls {
+  display: flex;
+  gap: 10px;
+}
 .display-brand {
   display: flex;
   align-items: center;
